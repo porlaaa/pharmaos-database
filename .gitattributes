@@ -3,3 +3,5 @@
 *.sql text eol=lf
 *.png binary
 *.pdf binary
+docs/*.md text eol=lf
+docs/erd/*.mmd text eol=lf
