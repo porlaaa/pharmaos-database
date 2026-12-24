@@ -88,7 +88,7 @@ for name in tables:
         cond+=" AND EXISTS(SELECT FROM pharma.warehouses w WHERE w.id IN (source_id,destination_id))"
     out+=['ALTER TABLE '+name+' ENABLE ROW LEVEL SECURITY;',f'CREATE POLICY tenant ON {name} USING ({cond}) WITH CHECK ({cond});']
 out+=['REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA pharma FROM PUBLIC;','COMMIT;']
-(db/'schema.sql').write_text('\n\n'.join(out)+'\n',encoding='utf8')
+(db/'schema.sql').write_text('\n\n'.join(out)+'\n',encoding='utf8',newline='\n')
 (db/'scripts/tables.json').write_text(json.dumps(tables,indent=2))
 stages=[('tables',2,out.index(refs[0]),"to_regclass('pharma.sales') IS NOT NULL"),
         ('relationships',out.index(refs[0]),out.index(indexes[0])+len(indexes),"EXISTS(SELECT FROM pg_constraint WHERE connamespace='pharma'::regnamespace AND contype='f')"),
@@ -96,5 +96,5 @@ stages=[('tables',2,out.index(refs[0]),"to_regclass('pharma.sales') IS NOT NULL"
 for i,(label,start,end,check) in enumerate(stages,1):
     guard="""DO $$ BEGIN IF current_database()<>'pharmaos_rehearsal' OR inet_server_addr() IS DISTINCT FROM '127.0.0.1'::inet THEN RAISE EXCEPTION 'local rehearsal only'; END IF; END $$;"""
     body=['-- Local rehearsal '+label+' only. Transaction, locks, recovery and dependencies in README.md.',guard,'SET LOCAL search_path=pharma,pg_catalog;']+out[start:end]+[f"DO $$ BEGIN IF NOT ({check}) THEN RAISE EXCEPTION 'stage validation failed'; END IF; END $$;"]
-    (db/f'migrations/local/{i:03}_{label}.sql').write_text('\n'.join(body)+'\n')
+    (db/f'migrations/local/{i:03}_{label}.sql').write_text('\n'.join(body)+'\n',newline='\n')
 print(len(tables))
