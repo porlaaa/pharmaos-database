@@ -1,0 +1,166 @@
+erDiagram
+  payment_methods {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text code
+  }
+  payments {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text request_key
+    uuid branch_id FK
+    uuid method_id FK
+    numeric amount
+    text currency
+  }
+  payment_allocations {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid payment_id FK
+    uuid sale_id FK
+    numeric amount
+  }
+  refunds {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text request_key
+    uuid payment_id FK
+    uuid return_id FK
+    numeric amount
+  }
+  operating_entries {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid branch_id FK
+    uuid employee_id FK
+    text kind
+    text category
+    numeric amount
+    text reason
+  }
+  cash_registers {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid branch_id FK
+    text code
+  }
+  cash_sessions {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid register_id FK
+    uuid employee_id FK
+    numeric opening
+    timestamp closed_at
+    numeric expected
+    numeric counted
+    numeric difference
+    text reason
+  }
+  cash_movements {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid session_id FK
+    numeric amount
+    uuid payment_id FK
+    text reason
+  }
+  invoices {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text number
+    uuid sale_id FK
+    numeric total
+    text currency
+    date due_on
+  }
+  invoice_items {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid invoice_id FK
+    uuid item_id FK
+    text description
+    text unit
+    numeric quantity
+    numeric unit_price
+    numeric discount
+    numeric tax_rate
+    numeric tax
+  }
+  receipts {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text number
+    uuid payment_id FK
+  }
+  tax_documents {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text number
+    uuid invoice_id FK
+    numeric tax
+  }
+  credit_notes {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text number
+    uuid invoice_id FK
+    uuid return_id FK
+    numeric amount
+    numeric tax
+  }
+  document_sequences {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid branch_id FK
+    text series
+    bigint next_number
+  }
+  organizations ||--o{ cash_movements : "org_id"
+  payments |o--o{ cash_movements : "org_id, payment_id"
+  cash_sessions ||--o{ cash_movements : "org_id, session_id"
+  branches ||--o{ cash_registers : "org_id, branch_id"
+  organizations ||--o{ cash_registers : "org_id"
+  employees ||--o{ cash_sessions : "org_id, employee_id"
+  organizations ||--o{ cash_sessions : "org_id"
+  cash_registers ||--o{ cash_sessions : "org_id, register_id"
+  organizations ||--o{ credit_notes : "org_id"
+  invoices ||--o{ credit_notes : "org_id, invoice_id"
+  sales_returns ||--o{ credit_notes : "org_id, return_id"
+  branches ||--o{ document_sequences : "org_id, branch_id"
+  organizations ||--o{ document_sequences : "org_id"
+  organizations ||--o{ invoice_items : "org_id"
+  invoices ||--o{ invoice_items : "org_id, invoice_id"
+  sale_items |o--o| invoice_items : "org_id, item_id"
+  organizations ||--o{ invoices : "org_id"
+  sales ||--o{ invoices : "org_id, sale_id"
+  branches ||--o{ operating_entries : "org_id, branch_id"
+  employees ||--o{ operating_entries : "org_id, employee_id"
+  organizations ||--o{ operating_entries : "org_id"
+  organizations ||--o{ payment_allocations : "org_id"
+  payments ||--o{ payment_allocations : "org_id, payment_id"
+  sales ||--o{ payment_allocations : "org_id, sale_id"
+  organizations ||--o{ payment_methods : "org_id"
+  branches ||--o{ payments : "org_id, branch_id"
+  organizations ||--o{ payments : "org_id"
+  payment_methods ||--o{ payments : "org_id, method_id"
+  organizations ||--o{ receipts : "org_id"
+  payments ||--o| receipts : "org_id, payment_id"
+  organizations ||--o{ refunds : "org_id"
+  payments ||--o{ refunds : "org_id, payment_id"
+  sales_returns ||--o{ refunds : "org_id, return_id"
+  organizations ||--o{ tax_documents : "org_id"
+  invoices ||--o{ tax_documents : "org_id, invoice_id"

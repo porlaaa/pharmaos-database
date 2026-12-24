@@ -1,0 +1,1 @@
+{"name":"pharmaos-db-qa","private":true,"scripts":{"test":"node tests/run.cjs && node tests/erd.cjs"},"devDependencies":{"@embedded-postgres/windows-x64":"17.12.0-beta.19","pg":"8.23.1","mermaid":"11.17.2","jsdom":"26.1.0"}}

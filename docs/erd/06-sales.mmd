@@ -1,0 +1,230 @@
+erDiagram
+  sales {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    timestamp posted_at
+    text number
+    uuid branch_id FK
+    uuid warehouse_id FK
+    uuid customer_id FK
+    uuid wholesale_id FK
+    text status
+    text currency
+    numeric total
+  }
+  sale_items {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid sale_id FK
+    uuid unit_id FK
+    uuid product_id FK
+    numeric quantity
+    numeric factor
+    numeric unit_price
+    numeric discount
+  }
+  sale_item_batch_allocations {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid item_id FK
+    uuid product_id FK
+    uuid batch_id FK
+    numeric quantity
+  }
+  quarantine_items {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid returned_id FK
+    uuid adjustment_id FK
+    numeric cost
+  }
+  quarantine_disposals {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid item_id FK
+    uuid employee_id FK
+    text reason
+  }
+  sales_returns {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text reason
+    uuid sale_id FK
+    text number
+    numeric total
+  }
+  sales_return_items {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid return_id FK
+    uuid allocation_id FK
+    numeric quantity
+    numeric amount
+  }
+  discounts {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid item_id FK
+    uuid promotion_id FK
+    text reason
+    numeric amount
+  }
+  promotions {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text code
+    timestamp starts_at
+    timestamp ends_at
+  }
+  deliveries {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid item_id FK
+    numeric quantity
+    uuid employee_id FK
+    text reference
+  }
+  wholesale_orders {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid customer_id FK
+    uuid branch_id FK
+    text number
+    text status
+    numeric total
+    text currency
+  }
+  wholesale_order_items {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid order_id FK
+    uuid unit_id FK
+    numeric quantity
+    numeric unit_price
+  }
+  wholesale_order_allocations {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid item_id FK
+    uuid reservation_id FK
+  }
+  customer_groups {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text name
+  }
+  customer_price_lists {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid customer_id FK
+    uuid list_id FK
+  }
+  customer_credit_limits {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid customer_id FK
+    numeric amount
+    text currency
+  }
+  customers {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    bigint credit_days
+    text code
+    text name
+    uuid group_id FK
+    timestamp archived_at
+  }
+  customer_addresses {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid customer_id FK
+    text address
+  }
+  customer_contacts {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid customer_id FK
+    text channel
+    text contact_value
+  }
+  customer_memberships {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid customer_id FK
+    text number
+  }
+  customers ||--o{ customer_addresses : "org_id, customer_id"
+  organizations ||--o{ customer_addresses : "org_id"
+  customers ||--o{ customer_contacts : "org_id, customer_id"
+  organizations ||--o{ customer_contacts : "org_id"
+  customers ||--o| customer_credit_limits : "org_id, customer_id"
+  organizations ||--o{ customer_credit_limits : "org_id"
+  organizations ||--o{ customer_groups : "org_id"
+  customers ||--o| customer_memberships : "org_id, customer_id"
+  organizations ||--o{ customer_memberships : "org_id"
+  customers ||--o{ customer_price_lists : "org_id, customer_id"
+  organizations ||--o{ customer_price_lists : "org_id"
+  price_lists ||--o{ customer_price_lists : "org_id, list_id"
+  organizations ||--o{ customers : "org_id"
+  customer_groups |o--o{ customers : "org_id, group_id"
+  employees ||--o{ deliveries : "org_id, employee_id"
+  organizations ||--o{ deliveries : "org_id"
+  sale_items ||--o{ deliveries : "org_id, item_id"
+  organizations ||--o{ discounts : "org_id"
+  sale_items ||--o{ discounts : "org_id, item_id"
+  promotions |o--o{ discounts : "org_id, promotion_id"
+  organizations ||--o{ promotions : "org_id"
+  employees ||--o{ quarantine_disposals : "org_id, employee_id"
+  organizations ||--o{ quarantine_disposals : "org_id"
+  quarantine_items ||--o| quarantine_disposals : "org_id, item_id"
+  stock_adjustment_items ||--o| quarantine_items : "org_id, adjustment_id"
+  organizations ||--o{ quarantine_items : "org_id"
+  sales_return_items ||--o| quarantine_items : "org_id, returned_id"
+  inventory_batches ||--o{ sale_item_batch_allocations : "org_id, batch_id, product_id"
+  organizations ||--o{ sale_item_batch_allocations : "org_id"
+  sale_items ||--o{ sale_item_batch_allocations : "org_id, item_id, product_id"
+  products ||--o{ sale_item_batch_allocations : "org_id, product_id"
+  organizations ||--o{ sale_items : "org_id"
+  products ||--o{ sale_items : "org_id, product_id"
+  sales ||--o{ sale_items : "org_id, sale_id"
+  product_units ||--o{ sale_items : "org_id, unit_id, product_id"
+  branches ||--o{ sales : "org_id, branch_id"
+  customers |o--o{ sales : "org_id, customer_id"
+  organizations ||--o{ sales : "org_id"
+  warehouses ||--o{ sales : "org_id, warehouse_id, branch_id"
+  wholesale_orders |o--o{ sales : "org_id, wholesale_id"
+  sale_item_batch_allocations ||--o{ sales_return_items : "org_id, allocation_id"
+  organizations ||--o{ sales_return_items : "org_id"
+  sales_returns ||--o{ sales_return_items : "org_id, return_id"
+  organizations ||--o{ sales_returns : "org_id"
+  sales ||--o{ sales_returns : "org_id, sale_id"
+  organizations ||--o{ wholesale_order_allocations : "org_id"
+  wholesale_order_items ||--o{ wholesale_order_allocations : "org_id, item_id"
+  stock_reservations ||--o| wholesale_order_allocations : "org_id, reservation_id"
+  organizations ||--o{ wholesale_order_items : "org_id"
+  wholesale_orders ||--o{ wholesale_order_items : "org_id, order_id"
+  product_units ||--o{ wholesale_order_items : "org_id, unit_id"
+  branches ||--o{ wholesale_orders : "org_id, branch_id"
+  customers ||--o{ wholesale_orders : "org_id, customer_id"
+  organizations ||--o{ wholesale_orders : "org_id"

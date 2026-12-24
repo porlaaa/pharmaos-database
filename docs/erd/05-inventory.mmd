@@ -1,0 +1,234 @@
+erDiagram
+  inventory_batches {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid product_id FK
+    text lot
+    date expires_on
+    numeric cost
+    boolean recalled
+  }
+  inventory_balances {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid warehouse_id FK
+    uuid batch_id FK
+    numeric on_hand
+    numeric reserved
+  }
+  inventory_transactions {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text request_key
+    text kind
+    uuid actor_id FK
+  }
+  stock_requests {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid warehouse_id FK
+    uuid product_id FK
+    numeric quantity
+    uuid employee_id FK
+    text reason
+  }
+  stock_decisions {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid request_id FK
+    uuid employee_id FK
+    uuid transfer_id FK
+    text reason
+  }
+  transfer_losses {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid allocation_id FK
+    numeric quantity
+    uuid employee_id FK
+    text reason
+  }
+  transfer_receipts {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid allocation_id FK
+    numeric quantity
+    uuid employee_id FK
+  }
+  transfer_cancellations {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid transfer_id FK
+    text reason
+    uuid employee_id FK
+  }
+  inventory_movements {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid arrival_id FK
+    uuid event_id FK
+    uuid warehouse_id FK
+    uuid batch_id FK
+    numeric quantity
+    uuid received_id FK
+    uuid allocation_id FK
+    uuid transfer_id FK
+    uuid adjustment_id FK
+    uuid vendor_id FK
+    uuid returned_id FK
+    uuid reservation_id FK
+    numeric delta
+    numeric held
+    text action
+  }
+  stock_reservations {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid warehouse_id FK
+    uuid batch_id FK
+    numeric quantity
+    timestamp expires_at
+  }
+  stock_transfers {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text number
+    uuid source_id FK
+    uuid destination_id FK
+  }
+  stock_transfer_items {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid transfer_id FK
+    uuid product_id FK
+    numeric quantity
+  }
+  stock_transfer_batch_allocations {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid item_id FK
+    uuid product_id FK
+    uuid batch_id FK
+    numeric quantity
+  }
+  stock_counts {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid warehouse_id FK
+    text number
+    text status
+  }
+  stock_count_items {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid count_id FK
+    uuid batch_id FK
+    numeric counted
+    numeric expected
+  }
+  stock_adjustments {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid approved_by_id FK
+    uuid warehouse_id FK
+    text number
+    text reason
+    uuid count_id FK
+  }
+  stock_adjustment_items {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid adjustment_id FK
+    uuid batch_id FK
+    numeric difference
+  }
+  reorder_rules {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid warehouse_id FK
+    uuid product_id FK
+    numeric minimum
+    numeric target
+  }
+  inventory_batches ||--o{ inventory_balances : "org_id, batch_id"
+  organizations ||--o{ inventory_balances : "org_id"
+  warehouses ||--o{ inventory_balances : "org_id, warehouse_id"
+  organizations ||--o{ inventory_batches : "org_id"
+  products ||--o{ inventory_batches : "org_id, product_id"
+  stock_adjustment_items |o--o{ inventory_movements : "org_id, adjustment_id"
+  sale_item_batch_allocations |o--o{ inventory_movements : "org_id, allocation_id"
+  transfer_receipts |o--o{ inventory_movements : "org_id, arrival_id"
+  inventory_batches ||--o{ inventory_movements : "org_id, batch_id"
+  inventory_transactions ||--o| inventory_movements : "org_id, event_id"
+  organizations ||--o{ inventory_movements : "org_id"
+  goods_receipt_items |o--o{ inventory_movements : "org_id, received_id"
+  stock_reservations |o--o{ inventory_movements : "org_id, reservation_id"
+  sales_return_items |o--o{ inventory_movements : "org_id, returned_id"
+  stock_transfer_batch_allocations |o--o{ inventory_movements : "org_id, transfer_id"
+  supplier_return_items |o--o{ inventory_movements : "org_id, vendor_id"
+  warehouses ||--o{ inventory_movements : "org_id, warehouse_id"
+  users |o--o{ inventory_transactions : "org_id, actor_id"
+  organizations ||--o{ inventory_transactions : "org_id"
+  organizations ||--o{ reorder_rules : "org_id"
+  products ||--o{ reorder_rules : "org_id, product_id"
+  warehouses ||--o{ reorder_rules : "org_id, warehouse_id"
+  stock_adjustments ||--o{ stock_adjustment_items : "org_id, adjustment_id"
+  inventory_batches ||--o{ stock_adjustment_items : "org_id, batch_id"
+  organizations ||--o{ stock_adjustment_items : "org_id"
+  employees |o--o{ stock_adjustments : "org_id, approved_by_id"
+  stock_counts |o--o| stock_adjustments : "org_id, count_id"
+  organizations ||--o{ stock_adjustments : "org_id"
+  warehouses ||--o{ stock_adjustments : "org_id, warehouse_id"
+  inventory_batches ||--o{ stock_count_items : "org_id, batch_id"
+  stock_counts ||--o{ stock_count_items : "org_id, count_id"
+  organizations ||--o{ stock_count_items : "org_id"
+  organizations ||--o{ stock_counts : "org_id"
+  warehouses ||--o{ stock_counts : "org_id, warehouse_id"
+  employees ||--o{ stock_decisions : "org_id, employee_id"
+  organizations ||--o{ stock_decisions : "org_id"
+  stock_requests ||--o| stock_decisions : "org_id, request_id"
+  stock_transfers |o--o{ stock_decisions : "org_id, transfer_id"
+  employees ||--o{ stock_requests : "org_id, employee_id"
+  organizations ||--o{ stock_requests : "org_id"
+  products ||--o{ stock_requests : "org_id, product_id"
+  warehouses ||--o{ stock_requests : "org_id, warehouse_id"
+  inventory_batches ||--o{ stock_reservations : "org_id, batch_id"
+  organizations ||--o{ stock_reservations : "org_id"
+  warehouses ||--o{ stock_reservations : "org_id, warehouse_id"
+  inventory_batches ||--o{ stock_transfer_batch_allocations : "org_id, batch_id, product_id"
+  organizations ||--o{ stock_transfer_batch_allocations : "org_id"
+  stock_transfer_items ||--o{ stock_transfer_batch_allocations : "org_id, item_id, product_id"
+  products ||--o{ stock_transfer_batch_allocations : "org_id, product_id"
+  organizations ||--o{ stock_transfer_items : "org_id"
+  products ||--o{ stock_transfer_items : "org_id, product_id"
+  stock_transfers ||--o{ stock_transfer_items : "org_id, transfer_id"
+  warehouses ||--o{ stock_transfers : "org_id, destination_id"
+  organizations ||--o{ stock_transfers : "org_id"
+  warehouses ||--o{ stock_transfers : "org_id, source_id"
+  employees ||--o{ transfer_cancellations : "org_id, employee_id"
+  organizations ||--o{ transfer_cancellations : "org_id"
+  stock_transfers ||--o| transfer_cancellations : "org_id, transfer_id"
+  stock_transfer_batch_allocations ||--o{ transfer_losses : "org_id, allocation_id"
+  employees ||--o{ transfer_losses : "org_id, employee_id"
+  organizations ||--o{ transfer_losses : "org_id"
+  stock_transfer_batch_allocations ||--o{ transfer_receipts : "org_id, allocation_id"
+  employees ||--o{ transfer_receipts : "org_id, employee_id"
+  organizations ||--o{ transfer_receipts : "org_id"

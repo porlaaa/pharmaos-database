@@ -1,0 +1,42 @@
+erDiagram
+  product_recalls {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid product_id FK
+    text reference
+    text reason
+  }
+  product_recall_batches {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid recall_id FK
+    uuid batch_id FK
+    uuid product_id FK
+  }
+  pharmacist_approvals {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid item_id FK
+    uuid employee_id FK
+  }
+  prescription_references {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid item_id FK
+    text external_ref
+  }
+  employees ||--o{ pharmacist_approvals : "org_id, employee_id"
+  organizations ||--o{ pharmacist_approvals : "org_id"
+  sale_items ||--o| pharmacist_approvals : "org_id, item_id"
+  organizations ||--o{ prescription_references : "org_id"
+  sale_items ||--o| prescription_references : "org_id, item_id"
+  inventory_batches ||--o{ product_recall_batches : "org_id, batch_id, product_id"
+  organizations ||--o{ product_recall_batches : "org_id"
+  products ||--o{ product_recall_batches : "org_id, product_id"
+  product_recalls ||--o{ product_recall_batches : "org_id, recall_id, product_id"
+  organizations ||--o{ product_recalls : "org_id"
+  products ||--o{ product_recalls : "org_id, product_id"

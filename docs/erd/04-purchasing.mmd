@@ -1,0 +1,181 @@
+erDiagram
+  suppliers {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text code
+    text name
+  }
+  supplier_contacts {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid supplier_id FK
+    text channel
+    text contact_value
+  }
+  supplier_products {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid supplier_id FK
+    uuid unit_id FK
+    numeric cost
+  }
+  purchase_orders {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text number
+    uuid warehouse_id FK
+    uuid supplier_id FK
+    text status
+    text currency
+    numeric total
+  }
+  purchase_order_items {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid purchase_id FK
+    uuid unit_id FK
+    uuid product_id FK
+    numeric quantity
+    numeric unit_price
+    numeric factor
+  }
+  goods_receipts {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text number
+    uuid purchase_id FK
+    uuid warehouse_id FK
+  }
+  goods_receipt_items {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid receipt_id FK
+    uuid purchase_id FK
+    uuid line_id FK
+    uuid warehouse_id FK
+    uuid product_id FK
+    uuid batch_id FK
+    numeric quantity
+    numeric cost
+  }
+  purchase_requests {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid warehouse_id FK
+    uuid unit_id FK
+    numeric quantity
+    uuid employee_id FK
+    text reason
+  }
+  purchase_decisions {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid request_id FK
+    uuid employee_id FK
+    uuid purchase_id FK
+    text reason
+  }
+  supplier_credits {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid invoice_id FK
+    uuid returned_id FK
+    numeric amount
+    text reference
+    uuid employee_id FK
+  }
+  supplier_payments {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid invoice_id FK
+    uuid employee_id FK
+    numeric amount
+    text reference
+  }
+  supplier_invoices {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    date due_on
+    numeric tax
+    uuid supplier_id FK
+    text number
+    uuid purchase_id FK
+    numeric total
+    text currency
+  }
+  supplier_returns {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid supplier_id FK
+    uuid warehouse_id FK
+    text number
+    text status
+  }
+  supplier_return_items {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid claim_id FK
+    uuid received_id FK
+    numeric quantity
+  }
+  inventory_batches ||--o{ goods_receipt_items : "org_id, batch_id, product_id"
+  organizations ||--o{ goods_receipt_items : "org_id"
+  purchase_order_items ||--o{ goods_receipt_items : "org_id, line_id, purchase_id, product_id"
+  products ||--o{ goods_receipt_items : "org_id, product_id"
+  purchase_orders ||--o{ goods_receipt_items : "org_id, purchase_id"
+  goods_receipts ||--o{ goods_receipt_items : "org_id, receipt_id, purchase_id, warehouse_id"
+  warehouses ||--o{ goods_receipt_items : "org_id, warehouse_id"
+  organizations ||--o{ goods_receipts : "org_id"
+  purchase_orders ||--o{ goods_receipts : "org_id, purchase_id, warehouse_id"
+  warehouses ||--o{ goods_receipts : "org_id, warehouse_id"
+  employees ||--o{ purchase_decisions : "org_id, employee_id"
+  organizations ||--o{ purchase_decisions : "org_id"
+  purchase_orders |o--o{ purchase_decisions : "org_id, purchase_id"
+  purchase_requests ||--o| purchase_decisions : "org_id, request_id"
+  organizations ||--o{ purchase_order_items : "org_id"
+  products ||--o{ purchase_order_items : "org_id, product_id"
+  purchase_orders ||--o{ purchase_order_items : "org_id, purchase_id"
+  product_units ||--o{ purchase_order_items : "org_id, unit_id, product_id"
+  organizations ||--o{ purchase_orders : "org_id"
+  suppliers ||--o{ purchase_orders : "org_id, supplier_id"
+  warehouses ||--o{ purchase_orders : "org_id, warehouse_id"
+  employees ||--o{ purchase_requests : "org_id, employee_id"
+  organizations ||--o{ purchase_requests : "org_id"
+  product_units ||--o{ purchase_requests : "org_id, unit_id"
+  warehouses ||--o{ purchase_requests : "org_id, warehouse_id"
+  organizations ||--o{ supplier_contacts : "org_id"
+  suppliers ||--o{ supplier_contacts : "org_id, supplier_id"
+  employees ||--o{ supplier_credits : "org_id, employee_id"
+  organizations ||--o{ supplier_credits : "org_id"
+  supplier_invoices ||--o{ supplier_credits : "org_id, invoice_id"
+  supplier_return_items ||--o| supplier_credits : "org_id, returned_id"
+  organizations ||--o{ supplier_invoices : "org_id"
+  purchase_orders ||--o{ supplier_invoices : "org_id, purchase_id"
+  suppliers ||--o{ supplier_invoices : "org_id, supplier_id"
+  employees ||--o{ supplier_payments : "org_id, employee_id"
+  organizations ||--o{ supplier_payments : "org_id"
+  supplier_invoices ||--o{ supplier_payments : "org_id, invoice_id"
+  organizations ||--o{ supplier_products : "org_id"
+  suppliers ||--o{ supplier_products : "org_id, supplier_id"
+  product_units ||--o{ supplier_products : "org_id, unit_id"
+  supplier_returns ||--o{ supplier_return_items : "org_id, claim_id"
+  organizations ||--o{ supplier_return_items : "org_id"
+  goods_receipt_items ||--o{ supplier_return_items : "org_id, received_id"
+  organizations ||--o{ supplier_returns : "org_id"
+  suppliers ||--o{ supplier_returns : "org_id, supplier_id"
+  warehouses ||--o{ supplier_returns : "org_id, warehouse_id"
+  organizations ||--o{ suppliers : "org_id"

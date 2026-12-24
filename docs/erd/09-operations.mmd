@@ -1,0 +1,47 @@
+erDiagram
+  notifications {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid user_id FK
+    text body
+    timestamp read_at
+  }
+  notification_preferences {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid user_id FK
+    text channel
+    boolean enabled
+  }
+  system_settings {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text setting_key
+    jsonb settings
+  }
+  background_jobs {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text kind
+    text status
+    text request_key
+    jsonb payload
+  }
+  schema_migrations {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text version
+    text checksum
+  }
+  organizations ||--o{ background_jobs : "org_id"
+  organizations ||--o{ notification_preferences : "org_id"
+  users ||--o{ notification_preferences : "org_id, user_id"
+  organizations ||--o{ notifications : "org_id"
+  users ||--o{ notifications : "org_id, user_id"
+  organizations ||--o{ schema_migrations : "org_id"
+  organizations ||--o{ system_settings : "org_id"

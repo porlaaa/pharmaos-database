@@ -1,0 +1,3 @@
+# Local empty database rehearsal only
+
+Each file requires the preceding file's successful validation, a loopback connection, and an empty isolated pharmaos_rehearsal database at the start. The generator slices the same target used by schema.sql. The test runner opens one transaction per stage, rolls back the last stage once, verifies its absence, then retries it. Existing business data is never touched. Expect schema and exclusive DDL locks on new objects. There is no concurrent traffic or planned outage. Stop on errors and rebuild in a fresh disposable database if a previous stage committed. Never run this directory on RDS.

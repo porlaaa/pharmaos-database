@@ -1,0 +1,426 @@
+{
+  "organizations": [
+    "A",
+    "Tenant"
+  ],
+  "branches": [
+    "A",
+    "Store"
+  ],
+  "warehouses": [
+    "A",
+    "Depot"
+  ],
+  "warehouse_locations": [
+    "A",
+    "Bin"
+  ],
+  "branch_settings": [
+    "A",
+    "Configuration"
+  ],
+  "users": [
+    "B",
+    "Login"
+  ],
+  "employees": [
+    "B",
+    "Staff"
+  ],
+  "roles": [
+    "B",
+    "Role"
+  ],
+  "permissions": [
+    "B",
+    "Capability"
+  ],
+  "user_roles": [
+    "B",
+    "Membership"
+  ],
+  "role_permissions": [
+    "B",
+    "Entitlement"
+  ],
+  "employee_branch_assignments": [
+    "B",
+    "Posting"
+  ],
+  "user_sessions": [
+    "B",
+    "Session"
+  ],
+  "audit_logs": [
+    "B",
+    "History"
+  ],
+  "product_categories": [
+    "C",
+    "Category"
+  ],
+  "products": [
+    "C",
+    "Item"
+  ],
+  "product_units": [
+    "C",
+    "Packaging"
+  ],
+  "product_barcodes": [
+    "C",
+    "Scan"
+  ],
+  "product_images": [
+    "C",
+    "Photo"
+  ],
+  "price_lists": [
+    "C",
+    "Tariff"
+  ],
+  "price_list_items": [
+    "C",
+    "Quote"
+  ],
+  "product_attributes": [
+    "C",
+    "Specification"
+  ],
+  "medicine_regulatory_classes": [
+    "D",
+    "Classification"
+  ],
+  "dosage_forms": [
+    "D",
+    "Form"
+  ],
+  "medicine_manufacturers": [
+    "D",
+    "Maker"
+  ],
+  "medicine_details": [
+    "D",
+    "Formulation"
+  ],
+  "active_ingredients": [
+    "D",
+    "Substance"
+  ],
+  "product_active_ingredients": [
+    "D",
+    "Composition"
+  ],
+  "medicine_registration_details": [
+    "D",
+    "Registration"
+  ],
+  "medicine_storage_conditions": [
+    "D",
+    "Storage"
+  ],
+  "restricted_sale_rules": [
+    "D",
+    "Restriction"
+  ],
+  "suppliers": [
+    "E",
+    "Vendor"
+  ],
+  "supplier_contacts": [
+    "E",
+    "Contact"
+  ],
+  "supplier_products": [
+    "E",
+    "Offering"
+  ],
+  "purchase_orders": [
+    "E",
+    "Commitment"
+  ],
+  "purchase_order_items": [
+    "E",
+    "Ordered"
+  ],
+  "goods_receipts": [
+    "E",
+    "Delivery"
+  ],
+  "goods_receipt_items": [
+    "E",
+    "Received"
+  ],
+  "purchase_requests": [
+    "E",
+    "Request"
+  ],
+  "purchase_decisions": [
+    "E",
+    "Decision"
+  ],
+  "supplier_credits": [
+    "E",
+    "Credit"
+  ],
+  "supplier_payments": [
+    "E",
+    "Settlement"
+  ],
+  "supplier_invoices": [
+    "E",
+    "Payable"
+  ],
+  "supplier_returns": [
+    "E",
+    "Claim"
+  ],
+  "supplier_return_items": [
+    "E",
+    "Returned"
+  ],
+  "inventory_batches": [
+    "F",
+    "Lot"
+  ],
+  "inventory_balances": [
+    "F",
+    "Projection"
+  ],
+  "inventory_transactions": [
+    "F",
+    "Event"
+  ],
+  "stock_requests": [
+    "F",
+    "Request"
+  ],
+  "stock_decisions": [
+    "F",
+    "Decision"
+  ],
+  "transfer_losses": [
+    "F",
+    "Loss"
+  ],
+  "transfer_receipts": [
+    "F",
+    "Partial"
+  ],
+  "transfer_cancellations": [
+    "F",
+    "Cancel"
+  ],
+  "inventory_movements": [
+    "F",
+    "Ledger"
+  ],
+  "stock_reservations": [
+    "F",
+    "Hold"
+  ],
+  "stock_transfers": [
+    "F",
+    "Shipment"
+  ],
+  "stock_transfer_items": [
+    "F",
+    "Cargo"
+  ],
+  "stock_transfer_batch_allocations": [
+    "F",
+    "Parcel"
+  ],
+  "stock_counts": [
+    "F",
+    "Census"
+  ],
+  "stock_count_items": [
+    "F",
+    "Observation"
+  ],
+  "stock_adjustments": [
+    "F",
+    "Correction"
+  ],
+  "stock_adjustment_items": [
+    "F",
+    "Variance"
+  ],
+  "reorder_rules": [
+    "F",
+    "Threshold"
+  ],
+  "sales": [
+    "G",
+    "Ticket"
+  ],
+  "sale_items": [
+    "G",
+    "Charge"
+  ],
+  "sale_item_batch_allocations": [
+    "G",
+    "Dispensing"
+  ],
+  "quarantine_items": [
+    "G",
+    "Isolation"
+  ],
+  "quarantine_disposals": [
+    "G",
+    "Disposal"
+  ],
+  "sales_returns": [
+    "G",
+    "Reversal"
+  ],
+  "sales_return_items": [
+    "G",
+    "Restock"
+  ],
+  "discounts": [
+    "G",
+    "Allowance"
+  ],
+  "promotions": [
+    "G",
+    "Campaign"
+  ],
+  "deliveries": [
+    "H",
+    "Delivery"
+  ],
+  "wholesale_orders": [
+    "H",
+    "Order"
+  ],
+  "wholesale_order_items": [
+    "H",
+    "Demand"
+  ],
+  "wholesale_order_allocations": [
+    "H",
+    "Earmark"
+  ],
+  "customer_groups": [
+    "H",
+    "Segment"
+  ],
+  "customer_price_lists": [
+    "H",
+    "Pricing"
+  ],
+  "customer_credit_limits": [
+    "H",
+    "Ceiling"
+  ],
+  "customers": [
+    "I",
+    "Buyer"
+  ],
+  "customer_addresses": [
+    "I",
+    "Destination"
+  ],
+  "customer_contacts": [
+    "I",
+    "Channel"
+  ],
+  "customer_memberships": [
+    "I",
+    "Loyalty"
+  ],
+  "payment_methods": [
+    "J",
+    "Tender"
+  ],
+  "payments": [
+    "J",
+    "Collection"
+  ],
+  "payment_allocations": [
+    "J",
+    "Settlement"
+  ],
+  "refunds": [
+    "J",
+    "Refund"
+  ],
+  "operating_entries": [
+    "J",
+    "Journal"
+  ],
+  "cash_registers": [
+    "J",
+    "Till"
+  ],
+  "cash_sessions": [
+    "J",
+    "Shift"
+  ],
+  "cash_movements": [
+    "J",
+    "Cashflow"
+  ],
+  "invoices": [
+    "K",
+    "Billing"
+  ],
+  "invoice_items": [
+    "K",
+    "Billed"
+  ],
+  "receipts": [
+    "K",
+    "Proof"
+  ],
+  "tax_documents": [
+    "K",
+    "Tax"
+  ],
+  "credit_notes": [
+    "K",
+    "Credit"
+  ],
+  "document_sequences": [
+    "K",
+    "Numbering"
+  ],
+  "product_recalls": [
+    "L",
+    "Notice"
+  ],
+  "product_recall_batches": [
+    "L",
+    "Withdrawal"
+  ],
+  "pharmacist_approvals": [
+    "L",
+    "Authorization"
+  ],
+  "prescription_references": [
+    "L",
+    "Prescription"
+  ],
+  "notifications": [
+    "M",
+    "Message"
+  ],
+  "notification_preferences": [
+    "M",
+    "Subscription"
+  ],
+  "system_settings": [
+    "M",
+    "Option"
+  ],
+  "background_jobs": [
+    "M",
+    "Task"
+  ],
+  "schema_migrations": [
+    "M",
+    "Revision"
+  ]
+}

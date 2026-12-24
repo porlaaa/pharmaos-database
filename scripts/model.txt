@@ -1,0 +1,119 @@
+A
+organizations Tenant code! name
+branches Store code! name
+warehouses Depot branch:branches? code! central:b | (central = (branch_id IS NULL)) | +id,branch_id
+warehouse_locations Bin warehouse:warehouses code | +warehouse_id,code
+branch_settings Configuration branch:branches! settings:j
+B
+users Login subject! archived_at:t?
+employees Staff user:users! staff_no! name pharmacist:b license_ref? archived_at:t?
+roles Role code!
+permissions Capability code!
+user_roles Membership user:users role:roles | +user_id,role_id
+role_permissions Entitlement role:roles permission:permissions | +role_id,permission_id
+employee_branch_assignments Posting employee:employees branch:branches | +employee_id,branch_id
+user_sessions Session user:users token_digest! expires_at:t revoked_at:t?
+audit_logs History actor:users? action entity entity_id:u details:j
+C
+product_categories Category name!
+products Item tax_rate:m? sku! name category:product_categories base_unit medicine:b archived_at:t? | tax_rate<=100
+product_units Packaging product:products unit factor:q | +product_id,unit | +id,product_id
+product_barcodes Scan unit:product_units barcode!
+product_images Photo product:products uri
+price_lists Tariff code! currency:c
+price_list_items Quote list:price_lists unit:product_units price:m starts_at:t ends_at:t? | +list_id,unit_id,starts_at | ends_at>starts_at
+product_attributes Specification product:products attribute value | +product_id,attribute
+D
+medicine_regulatory_classes Classification code! controlled:b
+dosage_forms Form name!
+medicine_manufacturers Maker name!
+medicine_details Formulation product:products! class:medicine_regulatory_classes form:dosage_forms manufacturer:medicine_manufacturers?
+active_ingredients Substance name!
+product_active_ingredients Composition medicine:medicine_details ingredient:active_ingredients strength:q unit | +medicine_id,ingredient_id
+medicine_registration_details Registration medicine:medicine_details number! valid_until:d?
+medicine_storage_conditions Storage medicine:medicine_details! instructions
+restricted_sale_rules Restriction class:medicine_regulatory_classes! approval:b prescription:b
+E
+suppliers Vendor code! name
+supplier_contacts Contact supplier:suppliers channel contact_value
+supplier_products Offering supplier:suppliers unit:product_units cost:m | +supplier_id,unit_id
+purchase_orders Commitment number! warehouse:warehouses supplier:suppliers status:s currency:c total:m | +id,warehouse_id
+purchase_order_items Ordered purchase:purchase_orders unit:product_units product:products quantity:q unit_price:m factor:q | @unit_id,product_id>product_units:id,product_id | +id,purchase_id,product_id
+goods_receipts Delivery number! purchase:purchase_orders warehouse:warehouses | @purchase_id,warehouse_id>purchase_orders:id,warehouse_id | +id,purchase_id,warehouse_id
+goods_receipt_items Received receipt:goods_receipts purchase:purchase_orders line:purchase_order_items warehouse:warehouses product:products batch:inventory_batches quantity:q cost:cost | @receipt_id,purchase_id,warehouse_id>goods_receipts:id,purchase_id,warehouse_id | @line_id,purchase_id,product_id>purchase_order_items:id,purchase_id,product_id | @batch_id,product_id>inventory_batches:id,product_id
+purchase_requests Request warehouse:warehouses unit:product_units quantity:q employee:employees reason
+purchase_decisions Decision request:purchase_requests! employee:employees purchase:purchase_orders? reason
+supplier_credits Credit invoice:supplier_invoices returned:supplier_return_items! amount:m reference employee:employees | amount>0 | +invoice_id,reference
+supplier_payments Settlement invoice:supplier_invoices employee:employees amount:m reference | amount>0 | +invoice_id,reference
+supplier_invoices Payable due_on:d? tax:m? supplier:suppliers number purchase:purchase_orders total:m currency:c | +supplier_id,number | tax<=total
+supplier_returns Claim supplier:suppliers warehouse:warehouses number! status:s
+supplier_return_items Returned claim:supplier_returns received:goods_receipt_items quantity:q
+F
+inventory_batches Lot product:products lot expires_on:d? cost:cost recalled:b | +product_id,lot | +id,product_id
+inventory_balances Projection warehouse:warehouses batch:inventory_batches on_hand:n reserved:n | +warehouse_id,batch_id | on_hand>=reserved
+inventory_transactions Event request_key! kind actor:users? | kind IN ('receive','reserve','release','sale','dispatch','arrival','adjust','vendor_return','return')
+stock_requests Request warehouse:warehouses product:products quantity:q employee:employees reason
+stock_decisions Decision request:stock_requests! employee:employees transfer:stock_transfers? reason
+transfer_losses Loss allocation:stock_transfer_batch_allocations quantity:q employee:employees reason
+transfer_receipts Partial allocation:stock_transfer_batch_allocations quantity:q employee:employees
+transfer_cancellations Cancel transfer:stock_transfers! reason employee:employees
+inventory_movements Ledger arrival:transfer_receipts? event:inventory_transactions! warehouse:warehouses batch:inventory_batches quantity:q received:goods_receipt_items? allocation:sale_item_batch_allocations? transfer:stock_transfer_batch_allocations? adjustment:stock_adjustment_items? vendor:supplier_return_items? returned:sales_return_items? reservation:stock_reservations? delta:z held:z
+stock_reservations Hold warehouse:warehouses batch:inventory_batches quantity:q expires_at:t
+stock_transfers Shipment number! source:warehouses destination:warehouses | source_id<>destination_id
+stock_transfer_items Cargo transfer:stock_transfers product:products quantity:q | +id,product_id
+stock_transfer_batch_allocations Parcel item:stock_transfer_items product:products batch:inventory_batches quantity:q | @item_id,product_id>stock_transfer_items:id,product_id | @batch_id,product_id>inventory_batches:id,product_id
+stock_counts Census warehouse:warehouses number! status:s
+stock_count_items Observation count:stock_counts batch:inventory_batches counted:n expected:n | +count_id,batch_id
+stock_adjustments Correction approved_by:employees? warehouse:warehouses number! reason count:stock_counts? | +count_id
+stock_adjustment_items Variance adjustment:stock_adjustments batch:inventory_batches difference:z | difference<>0
+reorder_rules Threshold warehouse:warehouses product:products minimum:n target:q | +warehouse_id,product_id | target>=minimum
+G
+sales Ticket posted_at:t? number! branch:branches warehouse:warehouses customer:customers? wholesale:wholesale_orders? status:s currency:c total:m | @warehouse_id,branch_id>warehouses:id,branch_id | +id,branch_id
+sale_items Charge sale:sales unit:product_units product:products quantity:q factor:q unit_price:m discount:m | @unit_id,product_id>product_units:id,product_id | +id,product_id | discount<=round(quantity*unit_price,2)
+sale_item_batch_allocations Dispensing item:sale_items product:products batch:inventory_batches quantity:q | @item_id,product_id>sale_items:id,product_id | @batch_id,product_id>inventory_batches:id,product_id | +item_id,batch_id
+quarantine_items Isolation returned:sales_return_items! adjustment:stock_adjustment_items! cost:m
+quarantine_disposals Disposal item:quarantine_items! employee:employees reason
+sales_returns Reversal reason? sale:sales number! total:m
+sales_return_items Restock return:sales_returns allocation:sale_item_batch_allocations quantity:q amount:m
+discounts Allowance item:sale_items promotion:promotions? reason amount:m
+promotions Campaign code! starts_at:t ends_at:t | ends_at>starts_at
+H
+deliveries Delivery item:sale_items quantity:q employee:employees reference | +item_id,reference
+wholesale_orders Order customer:customers branch:branches number! status:s total:m currency:c
+wholesale_order_items Demand order:wholesale_orders unit:product_units quantity:q unit_price:m
+wholesale_order_allocations Earmark item:wholesale_order_items reservation:stock_reservations!
+customer_groups Segment name!
+customer_price_lists Pricing customer:customers list:price_lists | +customer_id,list_id
+customer_credit_limits Ceiling customer:customers! amount:m currency:c
+I
+customers Buyer credit_days:i? code! name group:customer_groups? archived_at:t?
+customer_addresses Destination customer:customers address
+customer_contacts Channel customer:customers channel contact_value
+customer_memberships Loyalty customer:customers! number!
+J
+payment_methods Tender code!
+payments Collection request_key! branch:branches method:payment_methods amount:m currency:c | amount>0
+payment_allocations Settlement payment:payments sale:sales amount:m | +payment_id,sale_id | amount>0
+refunds Refund request_key! payment:payments return:sales_returns amount:m | amount>0
+operating_entries Journal branch:branches employee:employees kind category amount:m reason | kind IN ('income','expense') | amount>0
+cash_registers Till branch:branches code | +branch_id,code
+cash_sessions Shift register:cash_registers employee:employees opening:m closed_at:t? expected:m? counted:m? difference:z? reason? | (closed_at IS NULL AND expected IS NULL AND counted IS NULL AND difference IS NULL) OR (closed_at IS NOT NULL AND expected IS NOT NULL AND counted IS NOT NULL AND difference IS NOT NULL AND difference=counted-expected AND (difference=0 OR reason IS NOT NULL))
+cash_movements Cashflow session:cash_sessions amount:z payment:payments? reason | amount<>0
+K
+invoices Billing number! sale:sales total:m currency:c due_on:d?
+invoice_items Billed invoice:invoices item:sale_items? description unit? quantity:q unit_price:m discount:m? tax_rate:m? tax:m | +item_id | tax_rate<=100
+receipts Proof number! payment:payments!
+tax_documents Tax number! invoice:invoices tax:m
+credit_notes Credit number! invoice:invoices return:sales_returns amount:m tax:m?
+document_sequences Numbering branch:branches series next_number:i | +branch_id,series | next_number>0
+L
+product_recalls Notice product:products reference! reason | +id,product_id
+product_recall_batches Withdrawal recall:product_recalls batch:inventory_batches product:products | +recall_id,batch_id | @recall_id,product_id>product_recalls:id,product_id | @batch_id,product_id>inventory_batches:id,product_id
+pharmacist_approvals Authorization item:sale_items! employee:employees
+prescription_references Prescription item:sale_items! external_ref
+M
+notifications Message user:users body read_at:t?
+notification_preferences Subscription user:users channel enabled:b | +user_id,channel
+system_settings Option setting_key! settings:j
+background_jobs Task kind status:s request_key! payload:j | kind IN ('import','export','other')
+schema_migrations Revision version! checksum

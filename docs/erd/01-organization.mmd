@@ -1,0 +1,43 @@
+erDiagram
+  organizations {
+    uuid id PK
+    timestamp created_at
+    text code
+    text name
+  }
+  branches {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text code
+    text name
+  }
+  warehouses {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid branch_id FK
+    text code
+    boolean central
+  }
+  warehouse_locations {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid warehouse_id FK
+    text code
+  }
+  branch_settings {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid branch_id FK
+    jsonb settings
+  }
+  branches ||--o| branch_settings : "org_id, branch_id"
+  organizations ||--o{ branch_settings : "org_id"
+  organizations ||--o{ branches : "org_id"
+  organizations ||--o{ warehouse_locations : "org_id"
+  warehouses ||--o{ warehouse_locations : "org_id, warehouse_id"
+  branches |o--o{ warehouses : "org_id, branch_id"
+  organizations ||--o{ warehouses : "org_id"

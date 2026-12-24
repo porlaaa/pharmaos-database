@@ -1,0 +1,89 @@
+erDiagram
+  users {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text subject
+    timestamp archived_at
+  }
+  employees {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid user_id FK
+    text staff_no
+    text name
+    boolean pharmacist
+    text license_ref
+    timestamp archived_at
+  }
+  roles {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text code
+  }
+  permissions {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text code
+  }
+  user_roles {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid user_id FK
+    uuid role_id FK
+  }
+  role_permissions {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid role_id FK
+    uuid permission_id FK
+  }
+  employee_branch_assignments {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid employee_id FK
+    uuid branch_id FK
+  }
+  user_sessions {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid user_id FK
+    text token_digest
+    timestamp expires_at
+    timestamp revoked_at
+  }
+  audit_logs {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid actor_id FK
+    text action
+    text entity
+    uuid entity_id
+    jsonb details
+  }
+  users |o--o{ audit_logs : "org_id, actor_id"
+  organizations ||--o{ audit_logs : "org_id"
+  branches ||--o{ employee_branch_assignments : "org_id, branch_id"
+  employees ||--o{ employee_branch_assignments : "org_id, employee_id"
+  organizations ||--o{ employee_branch_assignments : "org_id"
+  organizations ||--o{ employees : "org_id"
+  users ||--o| employees : "org_id, user_id"
+  organizations ||--o{ permissions : "org_id"
+  organizations ||--o{ role_permissions : "org_id"
+  permissions ||--o{ role_permissions : "org_id, permission_id"
+  roles ||--o{ role_permissions : "org_id, role_id"
+  organizations ||--o{ roles : "org_id"
+  organizations ||--o{ user_roles : "org_id"
+  roles ||--o{ user_roles : "org_id, role_id"
+  users ||--o{ user_roles : "org_id, user_id"
+  organizations ||--o{ user_sessions : "org_id"
+  users ||--o{ user_sessions : "org_id, user_id"
+  organizations ||--o{ users : "org_id"

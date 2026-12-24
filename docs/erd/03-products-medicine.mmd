@@ -1,0 +1,165 @@
+erDiagram
+  product_categories {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text name
+  }
+  products {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    numeric tax_rate
+    text sku
+    text name
+    uuid category_id FK
+    text base_unit
+    boolean medicine
+    timestamp archived_at
+  }
+  product_units {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid product_id FK
+    text unit
+    numeric factor
+  }
+  product_barcodes {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid unit_id FK
+    text barcode
+  }
+  product_images {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid product_id FK
+    text uri
+  }
+  price_lists {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text code
+    text currency
+  }
+  price_list_items {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid list_id FK
+    uuid unit_id FK
+    numeric price
+    timestamp starts_at
+    timestamp ends_at
+  }
+  product_attributes {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid product_id FK
+    text attribute
+    text value
+  }
+  medicine_regulatory_classes {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text code
+    boolean controlled
+  }
+  dosage_forms {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text name
+  }
+  medicine_manufacturers {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text name
+  }
+  medicine_details {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid product_id FK
+    uuid class_id FK
+    uuid form_id FK
+    uuid manufacturer_id FK
+  }
+  active_ingredients {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    text name
+  }
+  product_active_ingredients {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid medicine_id FK
+    uuid ingredient_id FK
+    numeric strength
+    text unit
+  }
+  medicine_registration_details {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid medicine_id FK
+    text number
+    date valid_until
+  }
+  medicine_storage_conditions {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid medicine_id FK
+    text instructions
+  }
+  restricted_sale_rules {
+    uuid id PK
+    timestamp created_at
+    uuid org_id FK
+    uuid class_id FK
+    boolean approval
+    boolean prescription
+  }
+  organizations ||--o{ active_ingredients : "org_id"
+  organizations ||--o{ dosage_forms : "org_id"
+  medicine_regulatory_classes ||--o{ medicine_details : "org_id, class_id"
+  organizations ||--o{ medicine_details : "org_id"
+  dosage_forms ||--o{ medicine_details : "org_id, form_id"
+  medicine_manufacturers |o--o{ medicine_details : "org_id, manufacturer_id"
+  products ||--o| medicine_details : "org_id, product_id"
+  organizations ||--o{ medicine_manufacturers : "org_id"
+  organizations ||--o{ medicine_registration_details : "org_id"
+  medicine_details ||--o{ medicine_registration_details : "org_id, medicine_id"
+  organizations ||--o{ medicine_regulatory_classes : "org_id"
+  organizations ||--o{ medicine_storage_conditions : "org_id"
+  medicine_details ||--o| medicine_storage_conditions : "org_id, medicine_id"
+  organizations ||--o{ price_list_items : "org_id"
+  price_lists ||--o{ price_list_items : "org_id, list_id"
+  product_units ||--o{ price_list_items : "org_id, unit_id"
+  organizations ||--o{ price_lists : "org_id"
+  organizations ||--o{ product_active_ingredients : "org_id"
+  active_ingredients ||--o{ product_active_ingredients : "org_id, ingredient_id"
+  medicine_details ||--o{ product_active_ingredients : "org_id, medicine_id"
+  organizations ||--o{ product_attributes : "org_id"
+  products ||--o{ product_attributes : "org_id, product_id"
+  organizations ||--o{ product_barcodes : "org_id"
+  product_units ||--o{ product_barcodes : "org_id, unit_id"
+  organizations ||--o{ product_categories : "org_id"
+  organizations ||--o{ product_images : "org_id"
+  products ||--o{ product_images : "org_id, product_id"
+  organizations ||--o{ product_units : "org_id"
+  products ||--o{ product_units : "org_id, product_id"
+  product_categories ||--o{ products : "org_id, category_id"
+  organizations ||--o{ products : "org_id"
+  medicine_regulatory_classes ||--o| restricted_sale_rules : "org_id, class_id"
+  organizations ||--o{ restricted_sale_rules : "org_id"
